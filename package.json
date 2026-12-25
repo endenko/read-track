@@ -1,0 +1,19 @@
+{
+  "name": "read-track",
+  "version": "1.0.0",
+  "description": "ReadTrack — reading progress tracker (books, daily streak, favorites, 0-deps vanilla JS)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "author": "user",
+  "license": "MIT",
+  "keywords": [
+    "reading",
+    "tracker",
+    "books",
+    "progress",
+    "vanilla"
+  ]
+}

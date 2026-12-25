@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ReadTrack — theo dõi tiến độ đọc sách: bookmarks, mục tiêu, streak, lưu localStorage. 0-deps vanilla JS.">
+<title>ReadTrack — Theo dõi đọc sách</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">📖</div>
+    <div class="brand-text">
+      <div class="brand-name">ReadTrack <span class="badge-ver">v1.0</span></div>
+      <div class="tagline">Theo dõi hành trình đọc sách của bạn</div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" id="btnAdd" title="Phím tắt: N">＋ Thêm sách</button>
+  </div>
+</header>
+
+<section class="stats" aria-label="Thống kê">
+  <div class="stat"><div class="stat-icon">📚</div><div class="stat-body"><b id="stTotal">0</b><small>Tổng sách</small></div></div>
+  <div class="stat"><div class="stat-icon">📖</div><div class="stat-body"><b id="stReading">0</b><small>Đang đọc</small></div></div>
+  <div class="stat"><div class="stat-icon">✅</div><div class="stat-body"><b id="stDone">0</b><small>Đã đọc</small></div></div>
+  <div class="stat"><div class="stat-icon">🔥</div><div class="stat-body"><b id="stStreak">0</b><small>Chuỗi ngày đọc</small></div></div>
+</section>
+
+<section class="goal" aria-label="Tiến độ đọc tổng thể">
+  <div class="goal-head">
+    <span class="goal-label">Tổng tiến độ đọc</span>
+    <span class="goal-pct" id="goalPct">0%</span>
+  </div>
+  <div class="progressbar"><div class="progressbar-fill" id="goalBar" style="width:0%"></div></div>
+  <div class="goal-sub" id="goalSub">—</div>
+</section>
+
+<nav class="filters" aria-label="Lọc sách">
+  <button class="filter-chip active" data-tab="all">📚 Tất cả</button>
+  <button class="filter-chip" data-tab="reading">📖 Đang đọc</button>
+  <button class="filter-chip" data-tab="none">🕐 Chưa đọc</button>
+  <button class="filter-chip" data-tab="done">✅ Đã đọc</button>
+  <button class="filter-chip" data-tab="favorites">💛 Yêu thích</button>
+</nav>
+
+<main class="books" id="booksGrid" aria-label="Danh sách sách"></main>
+<div class="empty" id="booksEmpty">Chưa có sách — bấm <b>＋ Thêm sách</b> để bắt đầu.</div>
+
+<footer class="footer">
+  ReadTrack v1.0 · lưu localStorage · phím <span class="kbd">N</span> thêm sách · <span class="kbd">Esc</span> đóng
+</footer>
+</div>
+
+<!-- Modal: add book -->
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+  <div class="modal-box">
+    <h2 id="addModalTitle">＋ Thêm sách mới</h2>
+    <form id="addForm" novalidate>
+      <div class="field"><label for="bTitle">Tiêu đề *</label><input id="bTitle" maxlength="140" required placeholder="VD: Sapiens — Lược sử loài người"></div>
+      <div class="field"><label for="bAuthor">Tác giả</label><input id="bAuthor" maxlength="100" placeholder="VD: Yuval Noah Harari"></div>
+      <div class="grid2">
+        <div class="field"><label for="bTotal">Số trang *</label><input type="number" id="bTotal" min="1" max="10000" value="200" required></div>
+        <div class="field"><label for="bRead">Đã đọc</label><input type="number" id="bRead" min="0" value="0"></div>
+      </div>
+      <div class="field"><label for="bNote">Ghi chú</label><textarea id="bNote" maxlength="500" rows="2" placeholder="Mục tiêu đọc, gợi ý..."></textarea></div>
+      <div class="error-msg" id="addError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Hủy</button>
+        <button type="submit" class="btn btn-primary">Thêm sách</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: edit book -->
+<div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+  <div class="modal-box">
+    <h2 id="editModalTitle">✏️ Cập nhật tiến độ</h2>
+    <form id="editForm" novalidate>
+      <div class="field"><label>Sách</label><input id="eTitle" readonly value=""></div>
+      <div class="grid2">
+        <div class="field"><label for="eRead">Đã đọc (trang)</label><input type="number" id="eRead" min="0" required></div>
+        <div class="field"><label for="eTotal">Tổng số trang</label><input type="number" id="eTotal" min="1" max="10000" required></div>
+      </div>
+      <div class="field"><label for="eNote">Ghi chú</label><textarea id="eNote" maxlength="500" rows="3"></textarea></div>
+      <div class="field"><label class="check-row"><input type="checkbox" id="eFav"> Yêu thích 💛</label></div>
+      <div class="error-msg" id="editError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Hủy</button>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
